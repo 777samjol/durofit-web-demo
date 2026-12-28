@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Durofit Technologies Private Limited | Split Bushes, Bearings & Washers</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0a0a0a',
+            slateGreen: '#3f4a43',
+            duroTeal: '#0d7a5f',
+            duroGreen: '#0f9d58',
+            duroBronze: '#c67c2e',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #0a0a0a;
+      --muted: #3f4a43;
+      --accent: #0d7a5f;
+      --accent-bright: #0f9d58;
+      --bronze: #c67c2e;
+      --border: rgba(13, 122, 95, 0.22);
+      --cursor-x: 50vw;
+      --cursor-y: 35vh;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 80% 18%, rgba(13, 122, 95, 0.075), transparent 48%),
+        radial-gradient(circle at 12% 72%, rgba(15, 157, 88, 0.05), transparent 45%),
+        linear-gradient(to right, rgba(10, 10, 10, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(10, 10, 10, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Subtle Cursor-Following Emerald Mirror Sheen */
+    .cursor-sheen {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(
+        520px circle at var(--cursor-x) var(--cursor-y),
+        rgba(13, 122, 95, 0.06),
+        rgba(15, 157, 88, 0.015) 45%,
+        transparent 75%
+      );
+      transition: background 0.06s ease-out;
+    }
+
+    /* Mirror / Frosted Glass Effect */
+    .glass-panel {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.90), rgba(242, 249, 246, 0.72));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(13, 122, 95, 0.22);
+      box-shadow: 0 12px 32px rgba(10, 10, 10, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* Product Cards with Diagonal Glossy Mirror Sweep on Hover */
+    .mirror-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(240, 249, 245, 0.75));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(13, 122, 95, 0.22);
+      box-shadow: 0 10px 26px rgba(10, 10, 10, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .mirror-card::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -130%;
+      width: 65%;
+      height: 200%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.85),
+        rgba(255, 255, 255, 0.35),
+        transparent
+      );
+      transform: skewX(-25deg);
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .mirror-card:hover::after {
+      left: 145%;
+    }
+    .mirror-card:hover {
+      transform: translateY(-4px);
+      border-color: #0d7a5f;
+      box-shadow: 0 18px 36px rgba(13, 122, 95, 0.13), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .mirror-card.market-active {
+      border-color: #0d7a5f !important;
+      box-shadow: 0 0 0 2px rgba(13, 122, 95, 0.2), 0 16px 32px rgba(13, 122, 95, 0.14) !important;
+    }
+
+    /* High-Contrast Obsidian Black -> Durofit Teal-Emerald Buttons */
+    .btn-primary {
+      background-color: #0a0a0a;
+      color: #ffffff;
+      border: 1px solid #0a0a0a;
+      font-weight: 600;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: #0d7a5f;
+      border-color: #0d7a5f;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(13, 122, 95, 0.22);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.85);
+      color: #0a0a0a;
+      border: 1px solid rgba(13, 122, 95, 0.28);
+      font-weight: 600;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .btn-glass:hover {
+      background: rgba(13, 122, 95, 0.08);
+      border-color: #0d7a5f;
+      color: #0d7a5f;
+    }
+
+    /* Responsive 3D Canvas Viewport */
+    #canvas-container {
+      width: 100%;
+      height: 360px;
+      border-radius: 0.75rem;
+      cursor: grab;
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eff6f2 100%);
+      border: 1px solid rgba(13, 122, 95, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      touch-action: none;
+    }
+    #canvas-container:active { cursor: grabbing; }
+    @media (min-width: 640px) {
+      #canvas-container { height: 410px; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#0d7a5f]/20 selection:text-[#0a0a0a]">
+
+  <!-- Cursor-Following Mirror Sheen -->
+  <div class="cursor-sheen" aria-hidden="true"></div>
+
+  <!-- 1. STICKY GLASS HEADER WITH EXACT DUROFIT SVG LOGO -->
+  <header class="sticky top-0 z-50 glass-panel border-t-0 border-l-0 border-r-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity + Exact Recreated DuroFit Logo (SVG) -->
+      <a href="#top" class="flex items-center gap-3 min-w-0 group">
+        <!-- Precision Inline SVG Recreating image_ff3918.png -->
+        <svg class="shrink-0 h-9 w-auto drop-shadow-sm" viewBox="0 0 176 42" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DuroFit Logo">
+          <!-- Left Split-Bearing Cross-Section Emblem -->
+          <g transform="translate(2, 3)">
+            <!-- Outer Warm Bronze / Amber Open Ring (#c67c2e) -->
+            <circle cx="18" cy="18" r="14.5" stroke="#c67c2e" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="78 14" transform="rotate(-118 18 18)" />
+            <!-- Inner Teal-Emerald Open Ring (#0d7a5f) -->
+            <circle cx="18" cy="18" r="9.2" stroke="#0d7a5f" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="48 11" transform="rotate(-40 18 18)" />
+            <!-- Clean Diagonal Obsidian Black Slash (bottom-left to top-right) -->
+            <line x1="7.5" y1="33.5" x2="28.5" y2="2.5" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+          <!-- Right Solid Deep Teal-Emerald Badge (#0d7a5f) -->
+          <rect x="44" y="6" width="128" height="30" rx="2" fill="#0d7a5f" />
+          <rect x="44" y="6" width="128" height="30" rx="2" stroke="#095c47" stroke-width="0.75" />
+          <!-- Crisp White Geometric Uppercase Lettering: DUROFIT -->
+          <text
+            x="108"
+            y="26.5"
+            text-anchor="middle"
+            fill="#ffffff"
+            font-family="'Inter', 'Segoe UI', Arial, sans-serif"
+            font-weight="800"
+            font-size="18.5"
+            letter-spacing="2.2"
+          >DUROFIT</text>
+        </svg>
+
+        <div class="hidden sm:block min-w-0 leading-tight">
+          <div class="font-bold text-obsidian text-sm truncate tracking-tight">
+            Durofit Technologies Private Limited
+          </div>
+          <div class="text-[11px] text-slateGreen font-medium truncate">
+            Chakan, Pune &bull; GST &amp; IEC Verified &bull; 15+ Years
+          </div>
+        </div>
+      </a>
+
+      <!-- Navigation -->
+      <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slateGreen">
+        <a href="#cad-studio" class="hover:text-duroTeal transition-colors">3D Studio</a>
+        <a href="#markets" class="hover:text-duroTeal transition-colors">Markets</a>
+        <a href="#catalog" class="hover:text-duroTeal transition-colors">Catalog</a>
+        <a href="#specs" class="hover:text-duroTeal transition-colors">Technical Specs</a>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          onclick="openLoginModal()"
+          class="btn-glass px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
+        >
+          <span id="portal-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="portal-label">OEM Portal</span>
+        </button>
+        <button
+          onclick="openRFQ('Custom Drawing / Bulk Inquiry')"
+          class="btn-primary px-3.5 py-1.5 rounded-lg text-xs cursor-pointer"
+        >
+          Get Quote
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active OEM Portal Session Bar (Hidden until login) -->
+  <div id="oem-session-bar" class="hidden relative z-10 bg-[#0d7a5f]/10 border-b border-[#0d7a5f]/25 px-4 sm:px-6 lg:px-8 py-2">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-duroGreen animate-pulse"></span>
+        <span class="font-mono text-obsidian">
+          ACTIVE PORTAL: <strong id="session-user" class="text-duroTeal">demo.oem@durofit.in</strong>
+        </span>
+        <button
+          onclick="openInquiriesModal()"
+          class="font-mono text-[11px] px-2.5 py-0.5 rounded-md bg-white border border-[#0d7a5f]/30 text-duroTeal hover:bg-[#0d7a5f]/10 font-semibold cursor-pointer"
+        >
+          Saved Inquiry IDs (<span id="inquiry-count">0</span>)
+        </button>
+      </div>
+      <button onclick="logoutOEM()" class="text-slateGreen hover:text-obsidian underline font-medium cursor-pointer">
+        Sign out
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. HERO + INTERACTIVE 3D CURSOR-TRACKING CENTERPIECE -->
+  <main id="top" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+      <!-- Left Copy & KPIs -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0d7a5f]/10 border border-[#0d7a5f]/30 text-xs font-semibold text-duroTeal">
+          <span class="w-1.5 h-1.5 rounded-full bg-duroGreen"></span>
+          Est. 2012 &bull; ISO / EN1337-2 Aligned Manufacturer
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-obsidian leading-[1.12]">
+          Precision <span class="text-duroTeal">Split Bushes</span>, Bearings &amp; Thrust Washers
+        </h1>
+
+        <p class="text-slateGreen text-sm sm:text-[15px] leading-relaxed">
+          Engineered in Chakan, Pune for high-load, dry-running, and oscillatory assemblies.
+          Move your cursor to inspect our three-layer <strong class="text-obsidian">DFU-D1</strong> steel, sintered bronze, and PTFE architecture live.
+        </p>
+
+        <!-- Key Telemetry Strip -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="glass-panel rounded-xl p-3">
+            <div class="font-mono text-sm font-bold text-obsidian">140 N/mm&sup2;</div>
+            <div class="text-[11px] text-slateGreen mt-0.5">Dynamic Load</div>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <div class="font-mono text-sm font-bold text-duroTeal">-195..280&deg;C</div>
+            <div class="text-[11px] text-slateGreen mt-0.5">Temp Range</div>
+          </div>
+          <div class="glass-panel rounded-xl p-3">
+            <div class="font-mono text-sm font-bold text-obsidian">15+ Yrs</div>
+            <div class="text-[11px] text-slateGreen mt-0.5">Pune Facility</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#catalog" class="btn-primary px-5 py-2.5 rounded-lg text-xs sm:text-sm inline-flex items-center justify-center">
+            Explore Unified Catalog
+          </a>
+          <button onclick="openRFQ('Technical Datasheet & Bulk Pricing')" class="btn-glass px-5 py-2.5 rounded-lg text-xs sm:text-sm cursor-pointer">
+            Register Inquiry / RFQ
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Daylight-Studio 3D CAD Glass Card -->
+      <div id="cad-studio" class="lg:col-span-7">
+        <div class="glass-panel rounded-2xl p-3 sm:p-4">
+          <!-- CAD Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 px-1">
+            <div class="flex items-center gap-2 font-mono text-xs text-slateGreen">
+              <span class="w-2 h-2 rounded-full bg-duroGreen"></span>
+              <span id="cad-filename" class="font-semibold text-obsidian">dfu_d1_split_bush.step</span>
+              <span class="hidden sm:inline">&bull; Mirror Studio 3D</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="explode-btn"
+                onclick="toggleExplode()"
+                class="font-mono text-[11px] px-2.5 py-1 rounded-md border border-[#0d7a5f]/35 bg-[#0d7a5f]/10 text-duroTeal font-semibold hover:bg-[#0d7a5f] hover:text-white transition-colors cursor-pointer"
+              >
+                Explode Layers
+              </button>
+              <button
+                onclick="resetCamera()"
+                class="font-mono text-[11px] px-2.5 py-1 rounded-md border border-slate-300 bg-white text-slateGreen hover:text-obsidian cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Viewport + Floating Exploded Layer Labels -->
+          <div class="relative">
+            <div id="canvas-container"></div>
+
+            <!-- Layer Labels (Fade in smoothly on hover or Explode toggle) -->
+            <div
+              id="layer-labels"
+              class="pointer-events-none absolute top-3 left-3 flex flex-col gap-1.5 opacity-0 transition-opacity duration-300"
+            >
+              <div class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/95 border border-[#0d7a5f]/25 shadow-sm font-mono text-[10px]">
+                <span class="w-2.5 h-2.5 rounded-sm bg-slate-300 border border-slate-500"></span>
+                <strong class="text-obsidian">L1:</strong>
+                <span class="text-slateGreen">Carbon Steel Backing</span>
+              </div>
+              <div class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/95 border border-[#0d7a5f]/25 shadow-sm font-mono text-[10px]">
+                <span class="w-2.5 h-2.5 rounded-sm bg-[#c67c2e] border border-[#965919]"></span>
+                <strong class="text-obsidian">L2:</strong>
+                <span class="text-slateGreen">Sintered Bronze Layer</span>
+              </div>
+              <div class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/95 border border-[#0d7a5f]/25 shadow-sm font-mono text-[10px]">
+                <span class="w-2.5 h-2.5 rounded-sm bg-[#1e293b] border border-black"></span>
+                <strong class="text-obsidian">L3:</strong>
+                <span class="text-slateGreen">PTFE Sliding Liner</span>
+              </div>
+            </div>
+
+            <div class="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-white/90 border border-[#0d7a5f]/20 font-mono text-[10px] text-slateGreen">
+              Hover to explode &bull; Drag to orbit
+            </div>
+          </div>
+
+          <!-- Part Switcher Tabs -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="switchPart('split', this)" class="part-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-white cursor-pointer">
+                Split Bush (DFU-D1)
+              </button>
+              <button onclick="switchPart('flange', this)" class="part-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slateGreen hover:text-obsidian cursor-pointer">
+                Flanged Bush
+              </button>
+              <button onclick="switchPart('washer', this)" class="part-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slateGreen hover:text-obsidian cursor-pointer">
+                Thrust Washer
+              </button>
+            </div>
+            <span class="font-mono text-[11px] text-duroTeal font-medium">Mirror Metallic Finish</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- 3. OEM TRUST BAR & 4-REGION INDIA DISPATCH -->
+  <section class="relative z-10 border-y border-[#0d7a5f]/20 bg-[#f4f8f6]/90 backdrop-blur-md py-5 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col gap-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0d7a5f] text-white font-semibold shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+            4-Region India Dispatch (North / South / East / West) &bull; Online Sales Ready
+          </span>
+          <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-white border border-[#0d7a5f]/25 text-obsidian">
+            GST: 27AAECD3209K1ZP
+          </span>
+          <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-white border border-[#0d7a5f]/25 text-obsidian">
+            IEC: 3112017315
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-bold text-obsidian">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-slateGreen font-semibold">OEM Trust:</span>
+          <span>Tata Motors Ltd.</span>
+          <span class="text-[#0d7a5f]">&bull;</span>
+          <span>Mahindra &amp; Mahindra</span>
+          <span class="text-[#0d7a5f]">&bull;</span>
+          <span>Ashok Leyland Ltd.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 7 MARKETS CATERED STRIP -->
+  <section id="markets" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+      <div>
+        <span class="font-mono text-xs font-semibold text-duroTeal uppercase tracking-wider">Markets Catered</span>
+        <h2 class="text-2xl font-bold text-obsidian tracking-tight mt-0.5">7 Core Industrial Verticals</h2>
+      </div>
+      <button
+        id="clear-market-btn"
+        onclick="selectMarket('all', null)"
+        class="hidden text-xs font-semibold text-duroTeal hover:underline cursor-pointer"
+      >
+        Show all verticals &times;
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+      <button onclick="selectMarket('Automobiles', this)" class="market-btn glass-panel rounded-xl p-3 text-left hover:border-duroTeal transition-all cursor-pointer">
+        <div class="font-mono text-[10px] text-duroTeal font-semibold">01</div>
+        <div class="text-xs font-bold text-obsidian mt-0.5">Automobiles</div>
+      </button>
+      <button onclick="selectMarket('Agri Machinery', this)" class="market-btn glass-panel rounded-xl p-3 text-left hover:border-duroTeal transition-all cursor-pointer">
+        <div class="font-mono text-[10px] text-duroTeal font-semibold">02</div>
+        <div class="text-xs font-bold text-obsidian mt-0.5">Agri Machinery</div>
+      </button>
+      <button onclick="selectMarket('Material Handling', this)" class="market-btn glass-panel rounded-xl p-3 text-left hover:border-duroTeal transition-all cursor-pointer">
+        <div class="font-mono text-[10px] text-duroTeal font-semibold">03</div>
+        <div class="text-xs font-bold text-obsidian mt-0.5">Material Handling</div>
+      </button>
+      <button onclick="selectMarket('Industrial', this)" class="market-btn glass-panel rounded-xl p-3 text-left hover:border-duroTeal transition-all cursor-pointer">
+        <div class="font-mono text-[10px] text-duroTeal font-semibold">04</div>
+        <div class="text-xs font-bold text-obsidian mt-0.5">Industrial</div>
+      </button>
+      <button onclick="selectMarket('Power Gen', this)" class="market-btn glass-panel rounded-xl p-3 text-left hover:border-duroTeal transition-all cursor-pointer">
+        <div class="font-mono text-[10px] text-duroTeal font-semibold">05</div>
+        <div class="text-xs font-bold text-obsidian mt-0.5">Power Gen</div>
+      </button>
+      <button onclick="selectMarket('Dealers', this)" class="market-btn glass-panel rounded-xl p-3 text-left hover:border-duroTeal transition-all cursor-pointer">
+        <div class="font-mono text-[10px] text-duroTeal font-semibold">06</div>
+        <div class="text-xs font-bold text-obsidian mt-0.5">Dealers</div>
+      </button>
+      <button onclick="selectMarket('Aftermarket', this)" class="market-btn glass-panel rounded-xl p-3 text-left hover:border-duroTeal transition-all cursor-pointer col-span-2 sm:col-span-1">
+        <div class="font-mono text-[10px] text-duroTeal font-semibold">07</div>
+        <div class="text-xs font-bold text-obsidian mt-0.5">Aftermarket</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- 5. UNIFIED PRODUCT CATALOG -->
+  <section id="catalog" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-14">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+      <div>
+        <span class="font-mono text-xs font-semibold text-duroTeal uppercase tracking-wider">Unified Catalog</span>
+        <h2 class="text-2xl font-bold text-obsidian tracking-tight mt-0.5">Precision Bushes, Bearings &amp; Washers</h2>
+        <p class="text-sm text-slateGreen mt-1">Zero duplicate categories. Every card includes an instant downloadable technical spec sheet.</p>
+      </div>
+      <div class="font-mono text-xs text-slateGreen">
+        Showing <strong id="catalog-count" class="text-obsidian">6</strong> / 6 product families
+      </div>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="flex flex-wrap gap-2 mb-7">
+      <button onclick="filterCatalog('all', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-obsidian text-white cursor-pointer">All</button>
+      <button onclick="filterCatalog('split', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#0d7a5f]/25 text-slateGreen hover:border-duroTeal hover:text-duroTeal cursor-pointer">Split Bushes</button>
+      <button onclick="filterCatalog('cylindrical', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#0d7a5f]/25 text-slateGreen hover:border-duroTeal hover:text-duroTeal cursor-pointer">Cylindrical</button>
+      <button onclick="filterCatalog('flanged', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#0d7a5f]/25 text-slateGreen hover:border-duroTeal hover:text-duroTeal cursor-pointer">Flanged</button>
+      <button onclick="filterCatalog('washer', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#0d7a5f]/25 text-slateGreen hover:border-duroTeal hover:text-duroTeal cursor-pointer">Washers</button>
+      <button onclick="filterCatalog('bearing', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#0d7a5f]/25 text-slateGreen hover:border-duroTeal hover:text-duroTeal cursor-pointer">Bearings</button>
+    </div>
+
+    <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- 6. TECHNICAL SPECS COMPARISON TABLE -->
+  <section id="specs" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="glass-panel rounded-2xl p-5 sm:p-8">
+      <div class="mb-5">
+        <span class="font-mono text-xs font-semibold text-duroTeal uppercase tracking-wider">Engineering Data</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-obsidian mt-0.5">DFU-D1 vs DFU-D5 Technical Comparison</h2>
+        <p class="text-xs sm:text-sm text-slateGreen mt-1">Three-layer self-lubricating metal-polymer composite performance metrics.</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[580px]">
+          <thead>
+            <tr class="border-b-2 border-[#0d7a5f] font-mono text-xs">
+              <th class="py-3 px-4 text-slateGreen font-semibold">PARAMETER</th>
+              <th class="py-3 px-4 text-duroTeal font-bold">DFU-D1 (Carbon Steel Backing)</th>
+              <th class="py-3 px-4 text-obsidian font-bold">DFU-D5 (Bronze Backing &ndash; EN1337-2)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#0d7a5f]/15 text-xs sm:text-sm">
+            <tr>
+              <td class="py-3 px-4 text-slateGreen font-medium">Compressive Yield Strength (&sigma;c)</td>
+              <td class="py-3 px-4 font-mono text-obsidian">330 N/mm&sup2;</td>
+              <td class="py-3 px-4 font-mono text-obsidian">300 N/mm&sup2;</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 text-slateGreen font-medium">Max Static Load (Psta, max)</td>
+              <td class="py-3 px-4 font-mono text-obsidian">250 N/mm&sup2;</td>
+              <td class="py-3 px-4 font-mono text-obsidian">140 &ndash; 250 N/mm&sup2;</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 text-slateGreen font-medium">Max Dynamic Load (Pdyn, max)</td>
+              <td class="py-3 px-4 font-mono text-obsidian">140 N/mm&sup2;</td>
+              <td class="py-3 px-4 font-mono text-obsidian">140 N/mm&sup2;</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 text-slateGreen font-medium">Max Dry Sliding Speed</td>
+              <td class="py-3 px-4 font-mono text-obsidian">2.0 &ndash; 2.5 m/s</td>
+              <td class="py-3 px-4 font-mono text-obsidian">2.5 m/s</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 text-slateGreen font-medium">PV Factor (Continuous / Intermittent)</td>
+              <td class="py-3 px-4 font-mono text-obsidian">1.8 / 3.6 N/mm&sup2;&middot;m/s</td>
+              <td class="py-3 px-4 font-mono text-obsidian">1.8 / 3.5 N/mm&sup2;&middot;m/s</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 text-slateGreen font-medium">Operating Temperature</td>
+              <td class="py-3 px-4 font-mono font-bold text-duroTeal">-195&deg;C to +280&deg;C</td>
+              <td class="py-3 px-4 font-mono font-bold text-duroTeal">-195&deg;C to +280&deg;C</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. DARK OBSIDIAN FOOTER WITH GREEN TOP BORDER & NEWSLETTER -->
+  <footer class="relative z-10 bg-obsidian text-slate-300 border-t-2 border-duroTeal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <!-- Technical Bulletin Newsletter Signup -->
+      <div class="bg-white/5 border border-white/10 rounded-xl p-5 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-sm font-bold text-white">Technical Bulletins &amp; New Catalog Releases</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Get updated DFU-series datasheets, tolerance tables, and regional dispatch alerts.</p>
+        </div>
+        <form onsubmit="handleNewsletter(event)" class="flex flex-wrap sm:flex-nowrap gap-2 w-full md:w-auto">
+          <input
+            type="email"
+            id="newsletter-email"
+            required
+            placeholder="buyer@company.com"
+            class="flex-1 sm:w-64 px-3 py-2 rounded-lg bg-black/50 border border-white/20 text-xs text-white placeholder:text-slate-500 focus:border-duroGreen focus:outline-none"
+          />
+          <button type="submit" class="px-4 py-2 rounded-lg bg-duroTeal hover:bg-duroGreen text-white text-xs font-semibold transition-colors cursor-pointer shrink-0">
+            Subscribe
+          </button>
+        </form>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+        <div>
+          <strong class="text-white text-sm">Durofit Technologies Private Limited</strong>
+          <div class="text-slate-400 mt-1">Chakan Industrial Area, Pune, Maharashtra, India &bull; Est. 2012</div>
+          <div class="font-mono text-[11px] text-slate-400 mt-1">GST: 27AAECD3209K1ZP &bull; IEC: 3112017315</div>
+        </div>
+        <div class="sm:text-right font-mono text-[11px] text-slate-300">
+          <div>Direct Phone: <strong class="text-duroGreen">+91-8047784003</strong></div>
+          <div class="text-slate-400 mt-1">4-Region India Dispatch &bull; Global Export</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- RFQ / LEAD-REGISTRATION MODAL -->
+  <div id="rfq-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="glass-panel bg-white/95 rounded-2xl w-full max-w-lg p-6 relative max-h-[92vh] overflow-y-auto">
+      <button onclick="closeRFQ()" class="absolute top-4 right-4 text-slateGreen hover:text-obsidian text-xl font-bold cursor-pointer">&times;</button>
+
+      <div id="rfq-form-view">
+        <span class="font-mono text-[11px] font-semibold text-duroTeal uppercase">Lead Registration</span>
+        <h3 class="text-lg font-bold text-obsidian mt-0.5">Request Quote (RFQ)</h3>
+        <p class="text-xs text-slateGreen mb-4">Submitting generates a unique Inquiry Reference ID logged to your session.</p>
+
+        <form id="rfq-form" onsubmit="submitRFQ(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-obsidian mb-1">Product Name</label>
+            <input id="rfq-product" type="text" required class="w-full px-3 py-2 rounded-lg bg-white border border-[#0d7a5f]/25 text-xs font-mono text-duroTeal font-semibold focus:border-duroTeal focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-obsidian mb-1">Dimensions (ID &times; OD &times; Length mm)</label>
+              <input id="rfq-dims" type="text" required placeholder="e.g., 25 x 28 x 30 mm" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs focus:border-duroTeal focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-obsidian mb-1">Quantity (Pieces)</label>
+              <input id="rfq-qty" type="number" min="1" required placeholder="500" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono focus:border-duroTeal focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-obsidian mb-1">Country / Region</label>
+              <select id="rfq-country" class="w-full px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-xs focus:border-duroTeal focus:outline-none">
+                <option>India — West</option>
+                <option>India — North</option>
+                <option>India — South</option>
+                <option>India — East</option>
+                <option>Europe / UK</option>
+                <option>USA / Americas</option>
+                <option>Middle East &amp; Africa</option>
+                <option>Japan / SE Asia</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-obsidian mb-1">Market Segment</label>
+              <select id="rfq-segment" class="w-full px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-xs focus:border-duroTeal focus:outline-none">
+                <option>Automobiles</option>
+                <option>Agri Machinery</option>
+                <option>Material Handling</option>
+                <option>Industrial</option>
+                <option>Power Gen</option>
+                <option>Dealers</option>
+                <option>Aftermarket</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-obsidian mb-1">Inquiry Type</label>
+              <select id="rfq-type" class="w-full px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-xs focus:border-duroTeal focus:outline-none">
+                <option>OEM</option>
+                <option>Dealer</option>
+                <option>Export</option>
+                <option>Aftermarket</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-[#0d7a5f]/15">
+            <button type="button" onclick="closeRFQ()" class="btn-glass px-4 py-2 rounded-lg text-xs cursor-pointer">Cancel</button>
+            <button type="submit" class="btn-primary px-5 py-2 rounded-lg text-xs cursor-pointer">Submit &amp; Generate ID</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="rfq-success-view" class="hidden text-center py-4">
+        <div class="w-11 h-11 rounded-full bg-[#0d7a5f]/10 text-duroTeal border border-[#0d7a5f]/30 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+          &#10003;
+        </div>
+        <h3 class="text-lg font-bold text-obsidian">Inquiry Registered</h3>
+        <p class="text-xs text-slateGreen mt-1">Logged to your session portal for sales follow-up.</p>
+        <div class="my-4 p-4 rounded-xl bg-white border border-[#0d7a5f]/25">
+          <div class="font-mono text-[10px] text-slateGreen uppercase">Unique Inquiry Reference ID</div>
+          <div id="generated-ref-id" class="font-mono text-xl font-bold text-duroTeal mt-1">DRF-2026-4821</div>
+          <div id="generated-ref-summary" class="text-[11px] text-slateGreen mt-1"></div>
+        </div>
+        <div class="flex justify-center gap-2">
+          <button onclick="openInquiriesModal()" class="btn-glass px-4 py-2 rounded-lg text-xs cursor-pointer">View Saved IDs</button>
+          <button onclick="closeRFQ()" class="btn-primary px-5 py-2 rounded-lg text-xs cursor-pointer">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINIMALIST OEM PORTAL LOGIN MODAL -->
+  <div id="login-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="glass-panel bg-white/95 rounded-2xl w-full max-w-sm p-6">
+      <div class="text-center mb-4">
+        <div class="inline-block px-3 py-1 rounded bg-duroTeal text-white font-mono font-bold text-xs tracking-widest mb-2">DUROFIT</div>
+        <h3 class="text-lg font-bold text-obsidian">Sign in to OEM Portal</h3>
+        <p class="text-xs text-slateGreen mt-0.5">Track your registered Inquiry Reference IDs</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <input id="login-email" type="text" required value="procurement@oem-partner.in" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono focus:border-duroTeal focus:outline-none" />
+        <input type="password" required value="••••••••••" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono focus:border-duroTeal focus:outline-none" />
+        <button type="submit" class="btn-primary w-full py-2 rounded-lg text-xs cursor-pointer">Sign in</button>
+      </form>
+      <div class="mt-4 pt-3 border-t border-[#0d7a5f]/15 flex gap-2">
+        <button onclick="demoQuickLogin()" class="btn-glass flex-1 py-2 rounded-lg text-xs cursor-pointer">Demo Quick-Login</button>
+        <button onclick="closeLoginModal()" class="text-xs text-slateGreen hover:text-obsidian px-3 cursor-pointer">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED INQUIRIES MODAL -->
+  <div id="inquiries-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="glass-panel bg-white/95 rounded-2xl w-full max-w-lg p-6 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#0d7a5f]/15">
+        <h3 class="text-base font-bold text-obsidian">Saved Inquiry Reference IDs</h3>
+        <button onclick="closeInquiriesModal()" class="text-slateGreen hover:text-obsidian text-xl cursor-pointer">&times;</button>
+      </div>
+      <div id="inquiries-list" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[120] hidden max-w-sm glass-panel bg-white rounded-xl px-4 py-3">
+    <div class="flex items-start gap-2.5">
+      <span class="text-duroTeal font-bold text-sm">&#10003;</span>
+      <div>
+        <div id="toast-title" class="text-xs font-bold text-obsidian">Done</div>
+        <div id="toast-msg" class="text-[11px] text-slateGreen mt-0.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURSOR TRACKING (SHEEN + 3D "LOOK AT" PARALLAX)
+    // =========================================================================
+    let targetMouseX = 0;
+    let targetMouseY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      document.documentElement.style.setProperty('--cursor-x', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--cursor-y', `${e.clientY}px`);
+      targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      targetMouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+    }, { passive: true });
+
+    // =========================================================================
+    // 2. UNIFIED PRODUCT CATALOG DATA
+    // =========================================================================
+    const catalog = [
+      {
+        cat: 'split', code: 'DFU-D1', tag: 'Split Bushes',
+        title: 'Durofit Bronze Split Bush (DFU-D1)',
+        desc: 'Three-layer carbon steel, sintered bronze, and PTFE split sleeve for dry-running, high-load joints.',
+        specs: [['Backing', 'Steel + Bronze + PTFE'], ['Standard', 'DFU-D1 Series'], ['Dynamic Load', '140 N/mm\u00B2']],
+        markets: ['Automobiles', 'Agri Machinery', 'Material Handling', 'Industrial', 'Aftermarket'],
+        price: '\u20B913 / Piece'
+      },
+      {
+        cat: 'cylindrical', code: 'DFU-CYL', tag: 'Cylindrical',
+        title: 'PTFE Coated Cylindrical Bush',
+        desc: 'Low-friction cylindrical sleeve bearings built for hydraulic cylinders, linkages, and rotary assemblies.',
+        specs: [['Temp Range', '-195\u00B0C to +280\u00B0C'], ['Clearance', 'C3 Standard'], ['Bore Sizes', 'Custom ID / OD']],
+        markets: ['Automobiles', 'Material Handling', 'Industrial', 'Power Gen'],
+        price: '\u20B950\u2013\u20B9305 / Piece'
+      },
+      {
+        cat: 'flanged', code: 'DFU-FLG', tag: 'Flanged',
+        title: 'Bronze & Oil Bronze Flanged Bush',
+        desc: 'Combined radial and axial load support with integrated thrust flange for automotive and machinery.',
+        specs: [['Hardness', '210 HB'], ['Material', 'Oil Bronze / Bi-Metal'], ['Type', 'Flanged Sleeve']],
+        markets: ['Automobiles', 'Agri Machinery', 'Dealers', 'Aftermarket'],
+        price: '\u20B912\u2013\u20B955 / Piece'
+      },
+      {
+        cat: 'washer', code: 'DFU06-08', tag: 'Washers',
+        title: 'Metal, Brass & Compressor Thrust Washers (DFU06\u2013DFU08)',
+        desc: 'Precision-ground bronze, 60:40 brass, and PTFE-coated thrust washers built for heavy axial loads.',
+        specs: [['Series', 'DFU06\u2013DFU08'], ['Brass Grade', '60:40'], ['Thickness', '3 mm Standard']],
+        markets: ['Automobiles', 'Power Gen', 'Industrial', 'Dealers', 'Aftermarket'],
+        price: '\u20B95\u2013\u20B930 / Unit'
+      },
+      {
+        cat: 'bearing', code: 'DFU-D5', tag: 'Bearings',
+        title: 'Industrial Bush & Sliding Bearings',
+        desc: 'EN1337-2 bronze-backed composite sliding bearings for corrosive, outdoor, and structural applications.',
+        specs: [['Standard', 'EN1337-2'], ['Dynamic Load', '140 N/mm\u00B2'], ['Maintenance', 'Self-Lubricating']],
+        markets: ['Material Handling', 'Industrial', 'Power Gen'],
+        price: '\u20B910\u2013\u20B920 / Piece'
+      },
+      {
+        cat: 'cylindrical', code: 'DFU-SBZ', tag: 'Specialty Bronze',
+        title: 'Graphite & Solid Bronze Bushes',
+        desc: 'Heavy-duty CNC-machined bronze, brass, and graphite-impregnated bushes for high-shock industrial loads.',
+        specs: [['Alloy', 'Solid Bronze / Graphite'], ['Grade', 'Heavy Duty OEM'], ['Machining', 'CNC Precision']],
+        markets: ['Agri Machinery', 'Material Handling', 'Power Gen', 'Dealers'],
+        price: '\u20B955\u2013\u20B91,208 / Piece'
+      }
+    ];
+
+    let activeCat = 'all';
+    let activeMarket = 'all';
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const items = catalog.filter(p => activeCat === 'all' || p.cat === activeCat);
+      document.getElementById('catalog-count').textContent = items.length;
+
+      grid.innerHTML = items.map(p => {
+        const isMatch = activeMarket !== 'all' && p.markets.includes(activeMarket);
+        const dim = (activeMarket !== 'all' && !isMatch) ? 'opacity-50' : '';
+        return `
+          <article class="mirror-card ${isMatch ? 'market-active' : ''} ${dim} rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] font-bold text-duroTeal">${p.code}</span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#0d7a5f]/10 text-duroTeal border border-[#0d7a5f]/20">${p.tag}</span>
+              </div>
+              <h3 class="text-[15px] font-bold text-obsidian mb-1.5 leading-snug">${p.title}</h3>
+              <p class="text-xs text-slateGreen leading-relaxed mb-3.5">${p.desc}</p>
+              <ul class="border-t border-[#0d7a5f]/15 pt-1 mb-4">
+                ${p.specs.map(([k, v]) => `
+                  <li class="flex justify-between py-1.5 text-xs border-b border-[#0d7a5f]/10 last:border-b-0">
+                    <span class="text-slateGreen">${k}</span>
+                    <span class="font-mono font-semibold text-obsidian">${v}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-3 pt-2 border-t border-[#0d7a5f]/15">
+                <span class="font-mono text-sm font-bold text-duroTeal">${p.price}</span>
+                ${isMatch ? `<span class="text-[10px] font-semibold bg-[#0d7a5f] text-white px-2 py-0.5 rounded">${activeMarket}</span>` : ''}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="downloadSpecPDF('${p.code}')" class="btn-glass py-2 px-2 rounded-lg text-[11px] cursor-pointer">
+                  &#8595; Download Spec PDF
+                </button>
+                <button onclick="openRFQ('${p.title.replace(/'/g, "\\'")}')" class="btn-primary py-2 px-2 rounded-lg text-[11px] cursor-pointer">
+                  Get Quote
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterCatalog(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#0d7a5f]/25 text-slateGreen hover:border-duroTeal hover:text-duroTeal cursor-pointer';
+      });
+      if (btn) btn.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-obsidian text-white cursor-pointer';
+      renderCatalog();
+    }
+
+    function selectMarket(market, btn) {
+      activeMarket = market;
+      document.querySelectorAll('.market-btn').forEach(b => b.classList.remove('ring-2', 'ring-duroTeal'));
+      const clearBtn = document.getElementById('clear-market-btn');
+      if (market === 'all') {
+        clearBtn.classList.add('hidden');
+      } else {
+        if (btn) btn.classList.add('ring-2', 'ring-duroTeal');
+        clearBtn.classList.remove('hidden');
+        document.getElementById('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('Market Selected', `Highlighting components for ${market}.`);
+      }
+      renderCatalog();
+    }
+
+    function downloadSpecPDF(code) {
+      const p = catalog.find(i => i.code === code);
+      if (!p) return;
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${p.title} - Spec Sheet</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#0a0a0a;line-height:1.6;}h1{color:#0d7a5f;border-bottom:2px solid #0d7a5f;padding-bottom:8px;}table{width:100%;border-collapse:collapse;margin:20px 0;}td{padding:10px;border:1px solid #cbd5e1;}</style></head><body><h1>DUROFIT TECHNOLOGIES PVT. LTD.</h1><p><strong>Chakan, Pune, India</strong> | GST: 27AAECD3209K1ZP | IEC: 3112017315 | Tel: +91-8047784003</p><h2>${p.title} (${p.code})</h2><p>${p.desc}</p><table><tr><td><strong>Category</strong></td><td>${p.tag}</td></tr><tr><td><strong>Indicative Price</strong></td><td>${p.price}</td></tr>${p.specs.map(s => `<tr><td><strong>${s[0]}</strong></td><td>${s[1]}</td></tr>`).join('')}<tr><td><strong>Markets Catered</strong></td><td>${p.markets.join(', ')}</td></tr></table><p style="font-size:12px;color:#3f4a43;">4-Region India Dispatch: North / South / East / West • Ready for PDF print (Ctrl + P).</p></body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Durofit_${p.code}_Spec_Sheet.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Datasheet Downloaded', `Saved printable spec sheet for ${p.code}.`);
+    }
+
+    renderCatalog();
+
+    // =========================================================================
+    // 3. RFQ, OEM PORTAL LOGIN & SAVED INQUIRY IDS
+    // =========================================================================
+    const savedInquiries = [];
+    let toastTimer = null;
+
+    function showToast(title, msg) {
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      const t = document.getElementById('toast');
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 4000);
+    }
+
+    function openRFQ(name) {
+      document.getElementById('rfq-product').value = name;
+      document.getElementById('rfq-form-view').classList.remove('hidden');
+      document.getElementById('rfq-success-view').classList.add('hidden');
+      const m = document.getElementById('rfq-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeRFQ() {
+      const m = document.getElementById('rfq-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function submitRFQ(e) {
+      e.preventDefault();
+      const refId = `DRF-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const item = {
+        id: refId,
+        product: document.getElementById('rfq-product').value,
+        dims: document.getElementById('rfq-dims').value,
+        qty: document.getElementById('rfq-qty').value,
+        country: document.getElementById('rfq-country').value,
+        segment: document.getElementById('rfq-segment').value,
+        type: document.getElementById('rfq-type').value
+      };
+      savedInquiries.unshift(item);
+      document.getElementById('inquiry-count').textContent = savedInquiries.length;
+      document.getElementById('generated-ref-id').textContent = refId;
+      document.getElementById('generated-ref-summary').textContent = `${item.product} • ${item.qty} pcs • ${item.type} (${item.segment})`;
+      document.getElementById('rfq-form-view').classList.add('hidden');
+      document.getElementById('rfq-success-view').classList.remove('hidden');
+      document.getElementById('rfq-form').reset();
+      showToast('Inquiry Registered', `Generated ID: ${refId}`);
+    }
+
+    function openLoginModal() {
+      const m = document.getElementById('login-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeLoginModal() {
+      const m = document.getElementById('login-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function activateSession(email) {
+      closeLoginModal();
+      document.getElementById('oem-session-bar').classList.remove('hidden');
+      document.getElementById('session-user').textContent = email;
+      document.getElementById('portal-label').textContent = 'OEM Active';
+      document.getElementById('portal-dot').className = 'w-2 h-2 rounded-full bg-duroGreen';
+      showToast('Portal Signed In', `Active session for ${email}.`);
+    }
+    function handleLogin(e) { e.preventDefault(); activateSession(document.getElementById('login-email').value); }
+    function demoQuickLogin() { activateSession('demo.oem@durofit.in'); }
+    function logoutOEM() {
+      document.getElementById('oem-session-bar').classList.add('hidden');
+      document.getElementById('portal-label').textContent = 'OEM Portal';
+      document.getElementById('portal-dot').className = 'w-2 h-2 rounded-full bg-slate-400';
+      showToast('Signed Out', 'Exited OEM Portal session.');
+    }
+
+    function openInquiriesModal() {
+      closeRFQ();
+      const list = document.getElementById('inquiries-list');
+      list.innerHTML = savedInquiries.length === 0
+        ? `<div class="p-6 text-center text-slateGreen bg-white rounded-xl border border-slate-200">No inquiries registered yet in this session.</div>`
+        : savedInquiries.map(i => `
+            <div class="p-3.5 rounded-xl bg-white border border-[#0d7a5f]/25">
+              <div class="flex justify-between font-mono font-bold text-duroTeal mb-1">
+                <span>${i.id}</span><span>${i.type}</span>
+              </div>
+              <div class="font-bold text-obsidian">${i.product}</div>
+              <div class="text-slateGreen mt-0.5">${i.dims} &bull; ${i.qty} pcs &bull; ${i.segment} (${i.country})</div>
+            </div>
+          `).join('');
+      const m = document.getElementById('inquiries-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeInquiriesModal() {
+      const m = document.getElementById('inquiries-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handleNewsletter(e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email').value;
+      document.getElementById('newsletter-email').value = '';
+      showToast('Subscribed', `${email} added to Durofit technical bulletins.`);
+    }
+
+    // =========================================================================
+    // 4. THREE.JS CURSOR-TRACKING EXPLODED 3-LAYER DFU-D1 SPLIT BUSH
+    // =========================================================================
+    let scene, camera, renderer, currentGroup, cursorLight;
+    let isDragging = false, isHovering = false, manualExplode = false;
+    let explodeFactor = 0, explodedLayers = [];
+    let prevX = 0, prevY = 0, dragX = 0, dragY = 0;
+    const clock = new THREE.Clock();
+
+    function init3D() {
+      const box = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(38, (box.clientWidth || 560) / (box.clientHeight || 400), 0.1, 100);
+      camera.position.set(0, 1.45, 4.35);
+      camera.lookAt(0, 0, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(box.clientWidth || 560, box.clientHeight || 400);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      box.innerHTML = '';
+      box.appendChild(renderer.domElement);
+
+      // Daylight Mirror Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+      const key = new THREE.DirectionalLight(0xffffff, 1.6);
+      key.position.set(5, 7, 5);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x0f9d58, 0.85);
+      rim.position.set(-5, -2, -4);
+      scene.add(rim);
+      cursorLight = new THREE.PointLight(0xffffff, 1.4, 15);
+      cursorLight.position.set(1.5, 1.5, 3.2);
+      scene.add(cursorLight);
+
+      currentGroup = new THREE.Group();
+      scene.add(currentGroup);
+      switchPart('split');
+
+      box.addEventListener('mouseenter', () => { isHovering = true; });
+      box.addEventListener('mouseleave', () => { isHovering = false; });
+      box.addEventListener('mousedown', (e) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        dragY += (e.clientX - prevX) * 0.01;
+        dragX += (e.clientY - prevY) * 0.01;
+        prevX = e.clientX; prevY = e.clientY;
+      });
+      box.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) { isDragging = true; isHovering = true; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; }
+      }, { passive: true });
+      window.addEventListener('touchend', () => { isDragging = false; setTimeout(() => { isHovering = false; }, 1000); });
+      containerResize(box);
+      animate();
+    }
+
+    function containerResize(box) {
+      window.addEventListener('resize', () => {
+        if (!box.clientWidth || !box.clientHeight) return;
+        camera.aspect = box.clientWidth / box.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(box.clientWidth, box.clientHeight);
+      });
+    }
+
+    function buildRing(outerR, innerR, height, arc, mat) {
+      const sh = new THREE.Shape();
+      sh.absarc(0, 0, outerR, 0, arc, false);
+      sh.lineTo(innerR * Math.cos(arc), innerR * Math.sin(arc));
+      sh.absarc(0, 0, innerR, arc, 0, true);
+      sh.closePath();
+      const g = new THREE.ExtrudeGeometry(sh, { depth: height, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 3, curveSegments: 64 });
+      g.center();
+      const m = new THREE.Mesh(g, mat);
+      m.rotation.x = Math.PI / 2;
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 24), new THREE.LineBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.14 })));
+      return m;
+    }
+
+    function switchPart(type, btn) {
+      if (btn) {
+        document.querySelectorAll('.part-tab').forEach(b => {
+          b.className = 'part-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slateGreen hover:text-obsidian cursor-pointer';
+        });
+        btn.className = 'part-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-white cursor-pointer';
+      }
+      if (!scene) return;
+      scene.remove(currentGroup);
+      currentGroup = new THREE.Group();
+      explodedLayers = [];
+
+      // Mirror-finished PBR materials matching prompt specifications
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.92, roughness: 0.14, side: THREE.DoubleSide });
+      const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xc67c2e, metalness: 0.90, roughness: 0.18, side: THREE.DoubleSide });
+      const ptfeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.40, roughness: 0.35, side: THREE.DoubleSide });
+
+      const fname = document.getElementById('cad-filename');
+      if (type === 'split') {
+        const gap = 0.22;
+        const l1 = buildRing(1.16, 1.07, 1.65, Math.PI * 2 - gap, steelMat);
+        const l2 = buildRing(1.068, 0.95, 1.65, Math.PI * 2 - gap, bronzeMat);
+        const l3 = buildRing(0.948, 0.86, 1.65, Math.PI * 2 - gap, ptfeMat);
+        currentGroup.add(l1, l2, l3);
+        explodedLayers = [
+          { mesh: l1, baseY: 0, offsetY: -1.1 },
+          { mesh: l2, baseY: 0, offsetY: 0 },
+          { mesh: l3, baseY: 0, offsetY: 1.1 }
+        ];
+        if (fname) fname.textContent = 'dfu_d1_split_bush.step';
+      } else if (type === 'flange') {
+        const collar = buildRing(1.40, 0.72, 0.22, Math.PI * 2, steelMat);
+        collar.position.y = 0.76;
+        const body = buildRing(0.94, 0.72, 1.72, Math.PI * 2, bronzeMat);
+        const liner = buildRing(0.718, 0.64, 1.72, Math.PI * 2, ptfeMat);
+        currentGroup.add(collar, body, liner);
+        explodedLayers = [
+          { mesh: collar, baseY: 0.76, offsetY: 0.55 },
+          { mesh: body, baseY: 0, offsetY: 0 },
+          { mesh: liner, baseY: 0, offsetY: -0.65 }
+        ];
+        if (fname) fname.textContent = 'dfu_flanged_bush.step';
+      } else {
+        const base = buildRing(1.46, 0.68, 0.18, Math.PI * 2, bronzeMat);
+        const top = buildRing(1.42, 0.70, 0.04, Math.PI * 2, ptfeMat);
+        top.position.y = 0.11;
+        currentGroup.add(base, top);
+        explodedLayers = [
+          { mesh: base, baseY: 0, offsetY: -0.35 },
+          { mesh: top, baseY: 0.11, offsetY: 0.45 }
+        ];
+        if (fname) fname.textContent = 'dfu_thrust_washer.step';
+      }
+      dragX = 0; dragY = 0;
+      currentGroup.rotation.set(0.24, 0.5, 0.1);
+      scene.add(currentGroup);
+    }
+
+    function toggleExplode() {
+      manualExplode = !manualExplode;
+      document.getElementById('explode-btn').textContent = manualExplode ? 'Assemble Layers' : 'Explode Layers';
+    }
+    function resetCamera() {
+      dragX = 0; dragY = 0; manualExplode = false;
+      document.getElementById('explode-btn').textContent = 'Explode Layers';
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if (currentGroup) {
+        const targetRotY = 0.48 + targetMouseX * 0.58 + dragY;
+        const targetRotX = 0.24 - targetMouseY * 0.36 + dragX;
+        currentGroup.rotation.y += (targetRotY - currentGroup.rotation.y) * 0.08;
+        currentGroup.rotation.x += (targetRotX - currentGroup.rotation.x) * 0.08;
+        currentGroup.position.y = Math.sin(t * 1.4) * 0.045;
+      }
+
+      const targetExplode = (isHovering || manualExplode) ? 1 : 0;
+      explodeFactor += (targetExplode - explodeFactor) * 0.09;
+      explodedLayers.forEach(l => { l.mesh.position.y = l.baseY + l.offsetY * explodeFactor; });
+      document.getElementById('layer-labels').style.opacity = explodeFactor > 0.25 ? '1' : '0';
+
+      if (cursorLight) {
+        cursorLight.position.x += (targetMouseX * 3.5 - cursorLight.position.x) * 0.08;
+        cursorLight.position.y += (1.2 + targetMouseY * 2.5 - cursorLight.position.y) * 0.08;
+      }
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      init3D();
+    };
+  </script>
+</body>
+</html>
